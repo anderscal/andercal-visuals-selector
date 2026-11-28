@@ -1,9 +1,10 @@
 {
-  "last_directory": "C:/Users/User/Documents/@andercal.visual/FOTOGRAFIA/LA FIESTA DE JUANA",
+  "last_directory": "C:/Users/User/Documents/JAIRO PH/BODA 3",
   "selected_extensions": [
     "CR3",
+    "CR2",
     "XMP",
     "ACR"
   ],
-  "default_action": "move"
+  "default_action": "copy"
 }

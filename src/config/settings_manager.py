@@ -5,14 +5,41 @@ y catálogo de formatos de archivos fotográficos (formats.json).
 """
 
 import json
+import sys
 from pathlib import Path
 from typing import Dict, List, Any
 
+
+def _get_project_root() -> Path:
+    """
+    Determina la ruta base para la carpeta config/.
+    Compatible tanto con ejecución en código fuente como con ejecutable PyInstaller (--onefile / --onedir).
+    """
+    if getattr(sys, "frozen", False):
+        exe_dir = Path(sys.executable).resolve().parent
+        if exe_dir.name.lower() == "dist" and (exe_dir.parent / "config").exists():
+            return exe_dir.parent
+        return exe_dir
+    return Path(__file__).resolve().parent.parent.parent
+
+
 # Rutas de los archivos de configuración
-PROJECT_ROOT = Path(__file__).resolve().parent.parent.parent
+PROJECT_ROOT = _get_project_root()
 CONFIG_DIR = PROJECT_ROOT / "config"
 SETTINGS_FILE = CONFIG_DIR / "settings.json"
 FORMATS_FILE = CONFIG_DIR / "formats.json"
+
+
+def get_icon_path() -> Path:
+    """
+    Devuelve la ruta al icono de la aplicación (assets/icon.ico),
+    compatible con ejecución desde código fuente y PyInstaller (--onefile).
+    """
+    if hasattr(sys, "_MEIPASS"):
+        bundled_icon = Path(getattr(sys, "_MEIPASS")) / "assets" / "icon.ico"
+        if bundled_icon.exists():
+            return bundled_icon
+    return PROJECT_ROOT / "assets" / "icon.ico"
 
 DEFAULT_SETTINGS = {
     "last_directory": "",

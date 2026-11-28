@@ -3,6 +3,7 @@ src/app.py
 Punto de entrada principal para ejecutar la aplicación de escritorio andercal.visuals — Selector.
 """
 
+import ctypes
 import sys
 from pathlib import Path
 
@@ -16,6 +17,13 @@ from src.gui.main_window import MainWindow
 
 def main():
     """Inicializa y ejecuta el bucle de eventos de la aplicación."""
+    # Registrar AppUserModelID en Windows para mostrar el icono personalizado en la barra de tareas
+    if sys.platform == "win32":
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("andercal.visuals.selector.1.0")
+        except Exception:
+            pass
+
     app = MainWindow()
     app.mainloop()
 

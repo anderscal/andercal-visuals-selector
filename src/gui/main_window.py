@@ -12,7 +12,8 @@ from src.config.settings_manager import (
     load_settings,
     save_settings,
     load_formats,
-    add_custom_format
+    add_custom_format,
+    get_icon_path
 )
 from src.core.validator import validate_photo_selection
 from src.core.mover import process_files
@@ -44,6 +45,15 @@ class MainWindow(ctk.CTk):
         
         self.geometry(f"{width}x{height}+{x}+{y}")
         self.minsize(750, 500)
+
+        # Configurar icono personalizado de la ventana
+        icon_path = get_icon_path()
+        if icon_path.exists():
+            try:
+                self.iconbitmap(str(icon_path))
+                self.after(200, lambda: self.iconbitmap(str(icon_path)))
+            except Exception:
+                pass
 
         # Estado interno
         self.settings = load_settings()

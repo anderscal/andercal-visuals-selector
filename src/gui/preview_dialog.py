@@ -7,6 +7,8 @@ import customtkinter as ctk
 from pathlib import Path
 from typing import List, Dict, Any, Callable
 
+from src.config.settings_manager import get_icon_path
+
 
 class PreviewDialog(ctk.CTkToplevel):
     """
@@ -36,6 +38,15 @@ class PreviewDialog(ctk.CTkToplevel):
         # Hacer la ventana modal (bloquea la ventana principal)
         self.transient(parent)
         self.grab_set()
+
+        # Aplicar icono personalizado también al modal (sobreescribiendo el delay de 200ms de CTkToplevel)
+        icon_path = get_icon_path()
+        if icon_path.exists():
+            try:
+                self.iconbitmap(str(icon_path))
+                self.after(250, lambda: self.iconbitmap(str(icon_path)))
+            except Exception:
+                pass
 
         self._build_ui(source_dir, dest_dir, action)
 
