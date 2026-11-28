@@ -13,14 +13,14 @@ from src.config.settings_manager import (
     save_settings,
     load_formats,
     add_custom_format,
-    get_icon_path
+    apply_window_icon
 )
 from src.core.validator import validate_photo_selection
 from src.core.mover import process_files
 from src.gui.preview_dialog import PreviewDialog
 
-# Configuración visual de CustomTkinter
-ctk.set_appearance_mode("Dark")
+# Configuración visual de CustomTkinter (Modo Claro por defecto)
+ctk.set_appearance_mode("Light")
 ctk.set_default_color_theme("blue")
 
 
@@ -46,45 +46,57 @@ class MainWindow(ctk.CTk):
         self.geometry(f"{width}x{height}+{x}+{y}")
         self.minsize(750, 500)
 
-        # Configurar icono personalizado de la ventana
-        icon_path = get_icon_path()
-        if icon_path.exists():
-            try:
-                self.iconbitmap(str(icon_path))
-                self.after(200, lambda: self.iconbitmap(str(icon_path)))
-            except Exception:
-                pass
-
         # Estado interno
         self.settings = load_settings()
+        saved_mode = self.settings.get("appearance_mode", "Light")
+        if saved_mode not in ("Light", "Dark"):
+            saved_mode = "Light"
+        ctk.set_appearance_mode(saved_mode)
+
         self.available_formats = load_formats()
         self.checkbox_vars: Dict[str, ctk.BooleanVar] = {}
         self.last_validation_report: Dict[str, Any] = {}
+
+        # Configurar icono personalizado nítido (High-DPI)
+        apply_window_icon(self)
+        self.after(200, lambda: apply_window_icon(self))
 
         self._build_ui()
         self._load_initial_state()
 
 
     def _build_ui(self):
-        # 1. ENCABEZADO
-        header_frame = ctk.CTkFrame(self, fg_color="#1e1e1e", corner_radius=0)
+        # 1. ENCABEZADO (Adaptable a Modo Claro y Modo Oscuro)
+        header_frame = ctk.CTkFrame(self, fg_color=("#e3f2fd", "#1e1e1e"), corner_radius=0)
         header_frame.pack(fill="x", padx=0, pady=0)
 
         title_label = ctk.CTkLabel(
             header_frame,
             text="andercal.visuals",
             font=ctk.CTkFont(size=22, weight="bold"),
-            text_color="#4fc3f7"
+            text_color=("#0277bd", "#4fc3f7")
         )
         title_label.pack(side="left", padx=20, pady=12)
+
+        # Selector de Tema (Claro / Oscuro) en el encabezado
+        current_mode = self.settings.get("appearance_mode", "Light")
+        theme_label_init = "☀️ Claro" if current_mode == "Light" else "🌙 Oscuro"
+        self.theme_selector = ctk.CTkSegmentedButton(
+            header_frame,
+            values=["☀️ Claro", "🌙 Oscuro"],
+            command=self._on_change_theme,
+            font=ctk.CTkFont(size=12, weight="bold")
+        )
+        self.theme_selector.set(theme_label_init)
+        self.theme_selector.pack(side="right", padx=(10, 20), pady=12)
 
         subtitle_label = ctk.CTkLabel(
             header_frame,
             text="SELECTOR DE FOTOGRAFÍAS v1.0.0",
             font=ctk.CTkFont(size=12, weight="bold"),
-            text_color="#aaaaaa"
+            text_color=("#455a64", "#aaaaaa")
         )
-        subtitle_label.pack(side="right", padx=20, pady=12)
+        subtitle_label.pack(side="right", padx=10, pady=12)
 
         # SCROLLABLE CONTAINER PRINCIPAL
         main_scroll = ctk.CTkScrollableFrame(self, fg_color="transparent")
@@ -277,6 +289,14 @@ class MainWindow(ctk.CTk):
         if last_dir:
             self.folder_entry.insert(0, last_dir)
 
+    def _on_change_theme(self, selected_value: str):
+        """Cambia entre Modo Claro y Modo Oscuro y guarda la preferencia."""
+        new_mode = "Dark" if "Oscuro" in selected_value else "Light"
+        ctk.set_appearance_mode(new_mode)
+        self.settings["appearance_mode"] = new_mode
+        self._save_current_settings()
+        self.after(100, lambda: apply_window_icon(self))
+
     def _save_current_settings(self):
         """Guarda el estado actual en settings.json."""
         current_dir = self.folder_entry.get().strip()
@@ -287,6 +307,8 @@ class MainWindow(ctk.CTk):
         self.settings["last_directory"] = current_dir
         self.settings["selected_extensions"] = active_exts
         self.settings["default_action"] = self.action_var.get()
+        if "appearance_mode" not in self.settings:
+            self.settings["appearance_mode"] = "Light"
 
         save_settings(self.settings)
 

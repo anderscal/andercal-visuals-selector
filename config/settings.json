@@ -6,5 +6,6 @@
     "XMP",
     "ACR"
   ],
-  "default_action": "copy"
+  "default_action": "copy",
+  "appearance_mode": "Light"
 }

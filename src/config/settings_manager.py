@@ -41,10 +41,54 @@ def get_icon_path() -> Path:
             return bundled_icon
     return PROJECT_ROOT / "assets" / "icon.ico"
 
+
+def apply_window_icon(window) -> None:
+    """
+    Aplica el icono de la aplicación a una ventana Tkinter/CustomTkinter
+    usando las métricas nativas High-DPI de Windows (WM_SETICON) para evitar que se vea borroso.
+    """
+    icon_path = get_icon_path()
+    if not icon_path.exists():
+        return
+
+    try:
+        window.iconbitmap(str(icon_path))
+    except Exception:
+        pass
+
+    if sys.platform == "win32":
+        try:
+            import ctypes
+            user32 = ctypes.windll.user32
+            window.update_idletasks()
+            hwnd = user32.GetParent(window.winfo_id()) or window.winfo_id()
+
+            WM_SETICON = 0x0080
+            ICON_SMALL = 0
+            ICON_BIG = 1
+            IMAGE_ICON = 1
+            LR_LOADFROMFILE = 0x0010
+
+            sm_cxsmicon = user32.GetSystemMetrics(49) or 24
+            sm_cysmicon = user32.GetSystemMetrics(50) or 24
+            sm_cxicon = user32.GetSystemMetrics(11) or 48
+            sm_cyicon = user32.GetSystemMetrics(12) or 48
+
+            hicon_small = user32.LoadImageW(0, str(icon_path), IMAGE_ICON, sm_cxsmicon, sm_cysmicon, LR_LOADFROMFILE)
+            hicon_big = user32.LoadImageW(0, str(icon_path), IMAGE_ICON, sm_cxicon, sm_cyicon, LR_LOADFROMFILE)
+
+            if hicon_small:
+                user32.SendMessageW(hwnd, WM_SETICON, ICON_SMALL, hicon_small)
+            if hicon_big:
+                user32.SendMessageW(hwnd, WM_SETICON, ICON_BIG, hicon_big)
+        except Exception:
+            pass
+
 DEFAULT_SETTINGS = {
     "last_directory": "",
     "selected_extensions": ["CR3", "XMP"],
-    "default_action": "copy"
+    "default_action": "copy",
+    "appearance_mode": "Light"
 }
 
 DEFAULT_FORMATS = {

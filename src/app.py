@@ -17,10 +17,14 @@ from src.gui.main_window import MainWindow
 
 def main():
     """Inicializa y ejecuta el bucle de eventos de la aplicación."""
-    # Registrar AppUserModelID en Windows para mostrar el icono personalizado en la barra de tareas
     if sys.platform == "win32":
+        # Activar High-DPI Awareness y registrar AppUserModelID en Windows
         try:
-            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("andercal.visuals.selector.1.0")
+            ctypes.windll.shcore.SetProcessDpiAwareness(2)
+        except Exception:
+            pass
+        try:
+            ctypes.windll.shell32.SetCurrentProcessExplicitAppUserModelID("andercal.visuals.selector.1.1")
         except Exception:
             pass
 

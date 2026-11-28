@@ -7,7 +7,7 @@ import customtkinter as ctk
 from pathlib import Path
 from typing import List, Dict, Any, Callable
 
-from src.config.settings_manager import get_icon_path
+from src.config.settings_manager import apply_window_icon
 
 
 class PreviewDialog(ctk.CTkToplevel):
@@ -39,14 +39,9 @@ class PreviewDialog(ctk.CTkToplevel):
         self.transient(parent)
         self.grab_set()
 
-        # Aplicar icono personalizado también al modal (sobreescribiendo el delay de 200ms de CTkToplevel)
-        icon_path = get_icon_path()
-        if icon_path.exists():
-            try:
-                self.iconbitmap(str(icon_path))
-                self.after(250, lambda: self.iconbitmap(str(icon_path)))
-            except Exception:
-                pass
+        # Aplicar icono personalizado nítido también al modal (sobreescribiendo el delay de 200ms de CTkToplevel)
+        apply_window_icon(self)
+        self.after(250, lambda: apply_window_icon(self))
 
         self._build_ui(source_dir, dest_dir, action)
 
@@ -86,14 +81,14 @@ class PreviewDialog(ctk.CTkToplevel):
         # Advertencia de faltantes si existen
         missing_details = self.report.get("missing_details", {})
         if missing_details:
-            missing_box = ctk.CTkFrame(main_frame, fg_color="#3e2723", corner_radius=6)
+            missing_box = ctk.CTkFrame(main_frame, fg_color=("#fff3e0", "#3e2723"), corner_radius=6)
             missing_box.pack(fill="x", padx=15, pady=5)
 
             warn_msg = f"⚠️ ATENCIÓN: Se omitirán los archivos faltantes registrados ({len(missing_details)} códigos tienen formatos ausentes como ACR/XMP)."
             warn_label = ctk.CTkLabel(
                 missing_box,
                 text=warn_msg,
-                text_color="#ffb74d",
+                text_color=("#e65100", "#ffb74d"),
                 font=ctk.CTkFont(size=11, weight="bold"),
                 anchor="w",
                 justify="left"
